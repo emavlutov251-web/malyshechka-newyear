@@ -158,6 +158,42 @@
   #lightbox img{max-width:100%;max-height:78vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
   #lightbox p{margin-top:16px;text-align:center;font-size:16px;font-weight:600;max-width:520px}
   #lbClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:20px;border:1px solid rgba(255,255,255,.3)}
+  /* ----- extra animations ----- */
+  #progressBar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,#ffd76e,#ff6b9d,#c084fc);z-index:70;box-shadow:0 0 12px rgba(255,107,157,.7);border-radius:0 4px 4px 0}
+  .aurora{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;opacity:.55}
+  .blob-a{width:55vmax;height:55vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle,rgba(192,132,252,.5),transparent 65%);animation:drift1 16s ease-in-out infinite alternate}
+  .blob-b{width:50vmax;height:50vmax;right:-20vmax;bottom:-18vmax;background:radial-gradient(circle,rgba(255,107,157,.42),transparent 65%);animation:drift2 20s ease-in-out infinite alternate}
+  @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(9vmax,6vmax) scale(1.15)}}
+  @keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-8vmax,-7vmax) scale(.95)}}
+  @keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+  .badge{animation:riseIn .8s .15s both,badgeShine 3.8s ease-in-out 1.4s infinite}
+  @keyframes badgeShine{0%,100%{box-shadow:0 0 0 rgba(255,215,110,0)}50%{box-shadow:0 0 18px rgba(255,215,110,.55)}}
+  h1{animation:riseIn .9s .3s both}
+  .sub{animation:riseIn .9s .45s both}
+  .stats{animation:riseIn .9s .6s both}
+  .btns{animation:riseIn .9s .75s both}
+  .stat{animation:floaty 4.5s ease-in-out infinite}
+  .stat:nth-child(2){animation-delay:1.4s}
+  .stat:nth-child(3){animation-delay:2.6s}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .slide img{transform:scale(1.02)}
+  .slide.active img{animation:kenburns 6s ease-out forwards}
+  @keyframes kenburns{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.12) translate(-1.5%,1.5%)}}
+  .gallery img{transition:transform .6s ease}
+  .gallery figure:hover img{transform:scale(1.06)}
+  .love-card,.tl-item,.gallery figure{opacity:0}
+  .love-card.pop,.tl-item.pop,.gallery figure.pop{animation:popIn .75s cubic-bezier(.2,.9,.3,1.25) forwards}
+  @keyframes popIn{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .letter.glass{position:relative;overflow:hidden}
+  .letter.glass::after{content:"";position:absolute;top:0;left:-90%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);transform:skewX(-18deg);animation:shineSweep 7s ease-in-out infinite;pointer-events:none}
+  @keyframes shineSweep{0%,62%{left:-90%}88%,100%{left:140%}}
+  .letter .divider{animation:softPulse 2.6s ease-in-out infinite}
+  @keyframes softPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.14);opacity:1}}
+  .heart-stage::before{content:"";position:absolute;left:50%;top:64%;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:2px solid rgba(255,143,178,.55);animation:ringPulse 1.6s ease-out infinite;pointer-events:none}
+  @keyframes ringPulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+  .sparkle-pop{position:fixed;z-index:65;pointer-events:none;line-height:1}
+  .balloon{position:fixed;bottom:-70px;z-index:65;pointer-events:none;opacity:0;animation:balloonRise linear forwards}
+  @keyframes balloonRise{0%{transform:translateY(0) rotate(-5deg);opacity:0}8%{opacity:1}25%{transform:translateY(-30vh) translateX(14px) rotate(5deg)}55%{transform:translateY(-65vh) translateX(-12px) rotate(-4deg)}85%{opacity:1}100%{transform:translateY(-118vh) translateX(10px) rotate(6deg);opacity:0}}
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
     html{scroll-behavior:auto}
@@ -169,6 +205,9 @@
 <canvas id="confetti"></canvas>
 <div class="stars" id="stars"></div>
 <div class="hearts-bg" id="heartsBg"></div>
+<div id="progressBar"></div>
+<div class="aurora blob-a"></div>
+<div class="aurora blob-b"></div>
 
 <div class="wrap">
   <!-- HERO -->
@@ -387,7 +426,7 @@
 
   /* ---------- Snow ---------- */
   var snowCanvas=document.getElementById("snow"), sctx=snowCanvas.getContext("2d");
-  var flakes=[], W=0, H=0;
+  var flakes=[], meteors=[], W=0, H=0;
   function resizeSnow(){
     var dpr=Math.min(window.devicePixelRatio||1,2);
     W=window.innerWidth; H=window.innerHeight;
@@ -409,6 +448,19 @@
       if(f.y>H+6){f.y=-6;f.x=Math.random()*W;}
       if(f.x>W+6)f.x=-6; if(f.x<-6)f.x=W+6;
       sctx.beginPath(); sctx.arc(f.x,f.y,f.r,0,6.2832); sctx.fill();
+    }
+    /* shooting stars */
+    if(Math.random()<0.004 && meteors.length<3){
+      meteors.push({x:Math.random()*W*0.7+W*0.2,y:Math.random()*H*0.25,vx:-(6+Math.random()*4),vy:3+Math.random()*2,life:1});
+    }
+    meteors=meteors.filter(function(m){return m.life>0;});
+    for(var mi=0;mi<meteors.length;mi++){
+      var m=meteors[mi]; m.x+=m.vx; m.y+=m.vy; m.life-=0.012;
+      var grad=sctx.createLinearGradient(m.x,m.y,m.x-m.vx*10,m.y-m.vy*10);
+      grad.addColorStop(0,"rgba(255,255,255,"+(0.9*m.life)+")");
+      grad.addColorStop(1,"rgba(255,255,255,0)");
+      sctx.strokeStyle=grad; sctx.lineWidth=2.2; sctx.lineCap="round";
+      sctx.beginPath(); sctx.moveTo(m.x,m.y); sctx.lineTo(m.x-m.vx*10,m.y-m.vy*10); sctx.stroke();
     }
     requestAnimationFrame(drawSnow);
   }
@@ -487,6 +539,26 @@
     document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
   }else{
     document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("visible");});
+  }
+
+  /* ---------- Staggered pop-in for cards ---------- */
+  if("IntersectionObserver" in window){
+    var popIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var el=en.target;
+          el.style.animationDelay=(el.getAttribute("data-delay")||0)+"ms";
+          el.classList.add("pop");
+          popIO.unobserve(el);
+        }
+      });
+    },{threshold:0.2});
+    document.querySelectorAll(".love-card,.tl-item,.gallery figure").forEach(function(el,i){
+      el.setAttribute("data-delay",Math.min(600,(i%4)*110));
+      popIO.observe(el);
+    });
+  }else{
+    document.querySelectorAll(".love-card,.tl-item,.gallery figure").forEach(function(el){el.classList.add("pop");});
   }
 
   /* ---------- Heart compliments ---------- */
@@ -601,6 +673,16 @@
     setTimeout(function(){burst(w*0.2,window.innerHeight*0.55,90);},220);
     setTimeout(function(){burst(w*0.8,window.innerHeight*0.55,90);},420);
     setTimeout(function(){burst(w/2,window.innerHeight*0.4,110);},650);
+    for(var b=0;b<9;b++){
+      var bl=document.createElement("span"); bl.className="balloon";
+      bl.textContent=["🎈","💖","🎈","💗"][b%4];
+      bl.style.left=(6+Math.random()*88)+"%";
+      bl.style.fontSize=(26+Math.random()*20)+"px";
+      bl.style.animationDuration=(4.2+Math.random()*2.2)+"s";
+      bl.style.animationDelay=(b*0.16)+"s";
+      document.body.appendChild(bl);
+      (function(el){ setTimeout(function(){el.remove();},7500); })(bl);
+    }
     var msg=document.getElementById("finaleMsg");
     msg.classList.add("show");
   }
@@ -614,6 +696,39 @@
       tg.MainButton.onClick(grandSurprise);
     }catch(e){}
   }
+
+  /* ---------- Scroll progress + moon parallax ---------- */
+  var progressBar=document.getElementById("progressBar");
+  var moonEl=document.querySelector(".moon");
+  var scrollTicking=false;
+  function onScrollAnim(){
+    var st=window.scrollY||document.documentElement.scrollTop;
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    if(progressBar) progressBar.style.width=(max>0?(st/max*100):0)+"%";
+    if(moonEl && st<window.innerHeight) moonEl.style.transform="translateY("+(st*0.18)+"px)";
+    scrollTicking=false;
+  }
+  window.addEventListener("scroll",function(){
+    if(!scrollTicking){scrollTicking=true;requestAnimationFrame(onScrollAnim);}
+  },{passive:true});
+  onScrollAnim();
+
+  /* ---------- Sparkles on tap anywhere ---------- */
+  document.addEventListener("pointerdown",function(e){
+    if(e.target.closest && e.target.closest("#bigHeart,#surpriseBtn,.slider,.gallery")) return;
+    for(var sp=0;sp<6;sp++){
+      var s=document.createElement("span"); s.className="sparkle-pop";
+      s.textContent=(sp%2?"✨":"💖");
+      s.style.left=e.clientX+"px"; s.style.top=e.clientY+"px";
+      s.style.fontSize=(12+Math.random()*10)+"px";
+      document.body.appendChild(s);
+      var ang=Math.random()*Math.PI*2, dist=28+Math.random()*46;
+      s.animate([
+        {transform:"translate(-50%,-50%) scale(.5) rotate(0deg)",opacity:1},
+        {transform:"translate(calc(-50% + "+(Math.cos(ang)*dist)+"px), calc(-50% + "+(Math.sin(ang)*dist-34)+"px)) scale(1.15) rotate("+(Math.random()*120-60)+"deg)",opacity:0}
+      ],{duration:650+Math.random()*350,easing:"cubic-bezier(.17,.67,.35,1)"}).onfinish=(function(el){return function(){el.remove();};})(s);
+    }
+  });
 
   /* ---------- Gentle music box (WebAudio, no files) ---------- */
   var musicBtn=document.getElementById("musicBtn");
