@@ -21,7 +21,7 @@ jobs:
             echo "Site is down (HTTP $code), recovering"
           fi
       - name: Request Pages rebuild
-        if: steps.check.outputs.down == "true"
+        if: "steps.check.outputs.down == 'true'"
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
