@@ -203,6 +203,7 @@
 <body>
 <canvas id="snow"></canvas>
 <canvas id="confetti"></canvas>
+<audio id="bgMusic" loop preload="none" src="https://telepack.cloud/api/v1/file-shares/download/f6391b83f7c0923b/2b18eb80-5afe-4c18-aed3-4020b003dc66?inline=true"></audio>
 <div class="stars" id="stars"></div>
 <div class="hearts-bg" id="heartsBg"></div>
 <div id="progressBar"></div>
@@ -234,7 +235,7 @@
 
     <div class="btns">
       <a class="btn" href="#letter" id="readLetterBtn">💌 Читать письмо</a>
-      <button class="btn ghost" id="musicBtn" type="button">♪ Включить музыку</button>
+      <button class="btn ghost" id="musicBtn" type="button">♪ Егор Крид — «Невеста»</button>
     </div>
     <div class="scroll-hint">⌄</div>
   </header>
@@ -730,9 +731,10 @@
     }
   });
 
-  /* ---------- Gentle music box (WebAudio, no files) ---------- */
+  /* ---------- Background music: Егор Крид — «Невеста» (streamed from the shared link) + gentle melody fallback ---------- */
   var musicBtn=document.getElementById("musicBtn");
-  var audioCtx=null, musicOn=false, musicTimer=null, noteIdx=0;
+  var bgAudio=document.getElementById("bgMusic");
+  var audioCtx=null, musicOn=false, melodyOn=false, musicTimer=null, noteIdx=0;
   var MELODY=[523.25,659.25,783.99,1046.5,783.99,659.25,587.33,659.25,783.99,880,783.99,659.25,523.25,587.33,659.25,523.25];
   function playBell(freq,time){
     var o=audioCtx.createOscillator(), o2=audioCtx.createOscillator(), g=audioCtx.createGain();
@@ -746,7 +748,7 @@
     o.start(time); o2.start(time); o.stop(time+1.2); o2.stop(time+1.2);
   }
   function scheduleLoop(){
-    if(!musicOn||!audioCtx) return;
+    if(!melodyOn||!audioCtx) return;
     var step=460, ahead=audioCtx.currentTime+0.08;
     for(var s=0;s<4;s++){
       playBell(MELODY[noteIdx%MELODY.length],ahead+s*step/1000);
@@ -754,19 +756,42 @@
     }
     musicTimer=setTimeout(scheduleLoop,step*4-40);
   }
-  musicBtn.addEventListener("click",function(){
+  function startMelody(){
     if(!audioCtx){
       var AC=window.AudioContext||window.webkitAudioContext;
-      if(!AC){musicBtn.textContent="♪ Музыка недоступна";return;}
+      if(!AC) return false;
       audioCtx=new AC();
     }
     if(audioCtx.state==="suspended") audioCtx.resume();
-    musicOn=!musicOn;
+    melodyOn=true; scheduleLoop(); return true;
+  }
+  function stopMelody(){ melodyOn=false; clearTimeout(musicTimer); }
+  function startFallbackMelody(){
+    if(startMelody()){ musicBtn.textContent="♪ Выключить музыку"; return true; }
+    musicOn=false; musicBtn.textContent="♪ Егор Крид — «Невеста»"; return false;
+  }
+  musicBtn.addEventListener("click",function(){
     if(musicOn){
-      musicBtn.textContent="♪ Выключить музыку"; hapticImpact("medium"); scheduleLoop();
-    }else{
-      musicBtn.textContent="♪ Включить музыку"; clearTimeout(musicTimer); hapticImpact("light");
+      musicOn=false; stopMelody();
+      if(bgAudio){ try{ bgAudio.pause(); }catch(e){} }
+      musicBtn.textContent="♪ Егор Крид — «Невеста»";
+      hapticImpact("light"); return;
     }
+    musicOn=true; hapticImpact("medium");
+    if(bgAudio){
+      var p=null;
+      try{ p=bgAudio.play(); }catch(e){ p=null; }
+      if(p && typeof p.then==="function"){
+        p.then(function(){
+          if(musicOn) musicBtn.textContent="⏸ Выключить музыку";
+        }).catch(function(){
+          if(musicOn) startFallbackMelody();
+        });
+        return;
+      }
+      if(!bgAudio.paused){ musicBtn.textContent="⏸ Выключить музыку"; return; }
+    }
+    startFallbackMelody();
   });
 })();
 </script>
