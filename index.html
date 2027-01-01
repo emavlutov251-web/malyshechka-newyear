@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b24">
+<title>С Новым годом, малышечка! 💖</title>
+<meta name="description" content="Новогоднее поздравление для самой любимой. 31.08.2026 · 21:32 — начало нашей истории.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:#fff;background:linear-gradient(180deg,#070b24 0%,#12103d 34%,#2a1245 68%,#3d1533 100%);
+    min-height:100vh;overflow-x:hidden;line-height:1.6;
+  }
+  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .star{position:absolute;background:#fff;border-radius:50%;opacity:.7;animation:twinkle 2.6s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.95;transform:scale(1.25)}}
+  .hearts-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .float-heart{position:absolute;bottom:-40px;opacity:0;animation:floatUp linear infinite}
+  @keyframes floatUp{
+    0%{transform:translateY(0) rotate(0deg);opacity:0}
+    12%{opacity:.5}
+    88%{opacity:.4}
+    100%{transform:translateY(-108vh) rotate(24deg);opacity:0}
+  }
+  .wrap{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:28px 18px 40px}
+  .moon{
+    width:74px;height:74px;margin:6px auto 14px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fffbe8,#ffe9a8 55%,#f7c948);
+    box-shadow:0 0 42px 10px rgba(255,222,130,.45);animation:moonGlow 3.2s ease-in-out infinite;
+  }
+  @keyframes moonGlow{0%,100%{box-shadow:0 0 34px 8px rgba(255,222,130,.38)}50%{box-shadow:0 0 56px 16px rgba(255,222,130,.6)}}
+  .badge{
+    display:inline-block;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.4px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);
+  }
+  .center{text-align:center}
+  h1{font-size:clamp(34px,9vw,54px);line-height:1.12;margin:18px 0 12px;font-weight:900;text-shadow:0 4px 30px rgba(0,0,0,.45)}
+  h1 .grad{
+    background:linear-gradient(92deg,#ffd76e,#ff8fb2 45%,#ff6b9d 70%,#c084fc);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:gradShift 5s ease-in-out infinite;background-size:200% 100%;
+  }
+  @keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .sub{font-size:17px;color:rgba(255,255,255,.88);max-width:560px;margin:0 auto}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 6px}
+  .stat{
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:20px;
+    padding:16px 12px;text-align:center;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .stat .num{font-size:clamp(24px,7vw,34px);font-weight:900;color:#ffd76e;line-height:1.1}
+  .stat .lbl{font-size:13px;color:rgba(255,255,255,.82);margin-top:4px}
+  .stat.wide{grid-column:1/-1}
+  .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0 8px}
+  button{font-family:inherit;cursor:pointer;border:none}
+  .btn{
+    padding:14px 24px;border-radius:999px;font-size:16px;font-weight:800;color:#fff;
+    background:linear-gradient(92deg,#ff6b9d,#ff4d7e);box-shadow:0 10px 26px rgba(255,77,126,.45);
+    transition:transform .15s ease;text-decoration:none;display:inline-block;
+  }
+  .btn:active{transform:scale(.96)}
+  .btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);box-shadow:none;backdrop-filter:blur(8px)}
+  .scroll-hint{margin-top:18px;font-size:22px;animation:bounce 1.8s ease-in-out infinite;color:#ffd76e}
+  @keyframes bounce{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(9px);opacity:1}}
+  section{margin-top:52px}
+  h2{font-size:clamp(25px,6.5vw,34px);text-align:center;font-weight:900;margin-bottom:8px}
+  .h2sub{text-align:center;color:rgba(255,255,255,.8);margin-bottom:20px;font-size:15px}
+  .glass{
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:26px;
+    padding:26px 22px;backdrop-filter:blur(12px);box-shadow:0 16px 40px rgba(0,0,0,.30);
+  }
+  /* slider */
+  .slider{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);aspect-ratio:4/5;max-height:560px;margin:0 auto}
+  .slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease;pointer-events:none}
+  .slide.active{opacity:1;pointer-events:auto}
+  .slide img{width:100%;height:100%;object-fit:cover;display:block}
+  .slide .cap{
+    position:absolute;left:0;right:0;bottom:0;padding:44px 20px 18px;font-size:15.5px;font-weight:600;text-align:center;
+    background:linear-gradient(180deg,transparent,rgba(5,5,20,.82));
+  }
+  .dots{position:absolute;left:0;right:0;bottom:64px;display:flex;gap:8px;justify-content:center;z-index:3}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45);border:none;padding:0;transition:all .3s}
+  .dot.active{background:#ffd76e;width:24px;border-radius:99px}
+  .arrow{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:42px;height:42px;border-radius:50%;
+    background:rgba(10,10,30,.45);color:#fff;font-size:20px;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px);
+  }
+  .arrow.prev{left:10px}.arrow.next{right:10px}
+  .arrow:active{transform:translateY(-50%) scale(.92)}
+  /* letter */
+  .letter p{margin-bottom:16px;font-size:16.5px;color:rgba(255,255,255,.95)}
+  .letter p:first-of-type{font-size:20px;font-weight:700;color:#ffd76e}
+  .letter .accent{color:#ffb3c9;font-weight:700}
+  .letter .big-date{
+    text-align:center;font-size:clamp(19px,5.4vw,24px);font-weight:900;color:#ffd76e;margin:22px 0 4px;line-height:1.3;
+  }
+  .letter .sign{font-family:"Segoe Script","Comic Sans MS",cursive;font-size:21px;color:#ffb3c9;margin-top:8px;line-height:1.45}
+  .letter .divider{text-align:center;color:#ff8fb2;letter-spacing:8px;margin:18px 0;font-size:15px}
+  /* timeline */
+  .tl{position:relative;margin-top:10px;padding-left:26px}
+  .tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(180deg,#ffd76e,#ff6b9d,#c084fc)}
+  .tl-item{position:relative;padding:14px 16px;margin-bottom:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:18px;backdrop-filter:blur(8px)}
+  .tl-item:before{content:"💖";position:absolute;left:-35px;top:14px;font-size:17px}
+  .tl-item .when{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:#ffd76e;text-transform:uppercase}
+  .tl-item h3{font-size:18px;margin:3px 0 4px}
+  .tl-item p{font-size:15px;color:rgba(255,255,255,.88)}
+  /* hearts game */
+  .heart-stage{position:relative;text-align:center;padding:8px 0 4px}
+  #bigHeart{
+    font-size:96px;background:none;border:none;line-height:1;filter:drop-shadow(0 12px 26px rgba(255,77,126,.55));
+    animation:heartbeat 1.6s ease-in-out infinite;transition:transform .12s;
+  }
+  #bigHeart:active{transform:scale(.9)}
+  @keyframes heartbeat{0%,100%{transform:scale(1)}18%{transform:scale(1.1)}36%{transform:scale(1)}54%{transform:scale(1.07)}72%{transform:scale(1)}}
+  #compliment{
+    min-height:74px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#ffe3ee;
+    padding:0 8px;
+  }
+  .mini-heart{position:absolute;font-size:22px;pointer-events:none;z-index:5}
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .gallery figure{border-radius:20px;overflow:hidden;position:relative;cursor:pointer;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  .gallery figure:first-child{grid-column:1/-1}
+  .gallery img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/4.4}
+  .gallery figure:first-child img{aspect-ratio:16/11}
+  .gallery figcaption{
+    position:absolute;left:0;right:0;bottom:0;padding:30px 12px 10px;font-size:13px;font-weight:600;text-align:center;
+    background:linear-gradient(180deg,transparent,rgba(5,5,20,.8));
+  }
+  /* finale */
+  .finale{text-align:center}
+  #surpriseBtn{font-size:19px;padding:18px 34px;margin:14px 0 6px}
+  #finaleMsg{opacity:0;transform:translateY(16px);transition:all .8s ease;font-size:17px;color:#ffe3ee;font-weight:600;max-width:560px;margin:16px auto 0}
+  #finaleMsg.show{opacity:1;transform:translateY(0)}
+  footer{text-align:center;margin-top:54px;font-size:13.5px;color:rgba(255,255,255,.65)}
+  footer .f-heart{color:#ff8fb2}
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  /* lightbox */
+  #lightbox{
+    position:fixed;inset:0;z-index:80;background:rgba(3,4,16,.94);display:none;flex-direction:column;
+    align-items:center;justify-content:center;padding:20px;
+  }
+  #lightbox.open{display:flex}
+  #lightbox img{max-width:100%;max-height:78vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  #lightbox p{margin-top:16px;text-align:center;font-size:16px;font-weight:600;max-width:520px}
+  #lbClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:20px;border:1px solid rgba(255,255,255,.3)}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+<div class="stars" id="stars"></div>
+<div class="hearts-bg" id="heartsBg"></div>
+
+<div class="wrap">
+  <!-- HERO -->
+  <header class="center">
+    <div class="moon"></div>
+    <span class="badge">✨ 31 августа 2026 · 21:32 — день, когда всё началось ✨</span>
+    <h1>С Новым годом,<br><span class="grad">малышечка!</span> 💖</h1>
+    <p class="sub">Ты открыла не просто приложение — ты открыла маленькую новогоднюю вселенную, которую я сделал только для тебя. Листай вниз, там всё для нас с тобой.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="num" id="daysTogether">0</div>
+        <div class="lbl">дней вместе —<br>с 31.08.2026 · 21:32</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="countdown">--:--:--</div>
+        <div class="lbl">осталось до<br>Нового года</div>
+      </div>
+      <div class="stat wide">
+        <div class="num" style="color:#ff8fb2">21:32</div>
+        <div class="lbl">время, которое навсегда высечено в моём сердце</div>
+      </div>
+    </div>
+
+    <div class="btns">
+      <a class="btn" href="#letter" id="readLetterBtn">💌 Читать письмо</a>
+      <button class="btn ghost" id="musicBtn" type="button">♪ Включить музыку</button>
+    </div>
+    <div class="scroll-hint">⌄</div>
+  </header>
+
+  <!-- SLIDER -->
+  <section class="reveal">
+    <h2>Мы с тобой 💕</h2>
+    <p class="h2sub">Каждая фотография — момент, который я храню в сердце</p>
+    <div class="slider" id="slider">
+      <div class="slide active"><img src="photos/photo1.jpg" alt="Мы вместе"><div class="cap">Даже спрятавшись за ладошками — ты самое красивое, что есть в моей жизни</div></div>
+      <div class="slide"><img src="photos/photo2.jpg" alt="Мы вместе"><div class="cap">С тобой любое небо — голубое, а любой день — праздник</div></div>
+      <div class="slide"><img src="photos/photo3.jpg" alt="Малышечка в снегу"><div class="cap">Сердечки из снега и твоих волос — ты оставляешь любовь везде, где прикасаешься</div></div>
+      <div class="slide"><img src="photos/photo4.jpg" alt="Объятия"><div class="cap">Вот так бы — всю жизнь: ты у меня на груди, а я держу тебя и никуда не отпускаю</div></div>
+      <div class="slide"><img src="photos/photo5.jpg" alt="Мы ночью"><div class="cap">Ночь, огни — и мы. Больше ничего и не нужно</div></div>
+      <button class="arrow prev" id="prevBtn" type="button" aria-label="Назад">‹</button>
+      <button class="arrow next" id="nextBtn" type="button" aria-label="Вперёд">›</button>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- LETTER -->
+  <section id="letter" class="reveal">
+    <h2>Письмо для самой любимой 💌</h2>
+    <p class="h2sub">Читай медленно. Каждое слово — правда</p>
+    <div class="glass letter">
+      <p>Моя малышечка,</p>
+      <p>Если ты сейчас это читаешь — значит, у меня получилось сделать для тебя маленькую новогоднюю вселенную. В ней нет ничего лишнего: только снег, звёзды, наши фотографии и слова, которые я давно хотел сказать тебе красиво.</p>
+
+      <p class="big-date">31 августа 2026 года · вечер · 21:32</p>
+      <p>Я до сих пор помню это время так чётко, будто оно высечено в моём сердце. Обычный вечер вдруг стал главным вечером моей жизни. Ты согласилась встречаться со мной — и в тот момент мир словно нажал кнопку «начать сначала». С тех пор у меня есть «до» и «после». И «после» — это <span class="accent">ты</span>.</p>
+
+      <div class="divider">💖 💖 💖</div>
+
+      <p>За это время мы прошли через многое. Были дни, когда расстояние между нами чувствовалось сильнее всего: когда хотелось просто обнять тебя, а вместо этого приходилось писать, звонить и ждать следующей встречи. Были разговоры до самой ночи, тоска, переживания и моменты, когда сердце сжималось от того, как сильно ты мне нужна рядом.</p>
+      <p>Но знаешь, что я понял? Каждое такое испытание не отдаляло нас — оно делало нас ближе и крепче. Потому что даже на расстоянии ты была рядом: в моих мыслях, в моём сердце, в каждом «спокойной ночи» и в каждом утреннем «доброе утро». Мы научились быть одной командой, даже когда между нами километры. И если мы выдержали это — значит, нам по-настоящему всё по плечу.</p>
+
+      <div class="divider">❄ ❄ ❄</div>
+
+      <p>И вот наступает Новый год. Новый год, который я жду так особенно — потому что <span class="accent">это последний год, который хоть как-то будет нас разделять расстоянием</span>.</p>
+      <p>Слышишь? <span class="accent">Последний.</span> В этом году всё изменится. Мы перестанем жить между звонками и сообщениями. Мы будем по-настоящему рядом: встречать утра вместе и засыпать вместе, гулять, держась за руки — без экранов между нами, смеяться в одной комнате, обниматься по-настоящему, а не на расстоянии. Расстояние, которое сегодня нас разделяет, останется только воспоминанием — доказательством того, как отчаянно сильно мы хотели быть вместе. И мы это сделаем. Обязательно сделаем.</p>
+
+      <div class="divider">✨ ✨ ✨</div>
+
+      <p>А в конце этого года нас ждёт самый важный и самый трогательный шаг: <span class="accent">мы начнём создавать нашу семью и заведём детей</span>. Я уже представляю это — и у меня перехватывает дыхание. Наш дом наполнится маленькими шагами, смехом и счастьем. Человечек с твоими глазами… Я обещаю тебе уже сейчас, в эту новогоднюю ночь: я буду рядом в каждый момент, буду поддерживать тебя, оберегать тебя и никогда не оставлю одну ни в чём. Ты будешь самой любимой и счастливой мамой на свете — а я сделаю для этого всё.</p>
+      <p>А в следующем году — <span class="accent">свадьба</span>. Ты в белом платье. Я — счастливый и немного взволнованный — смотрю на тебя и понимаю: вот она, любовь всей моей жизни. Мы скажем друг другу самые главные слова, наденем кольца и начнём нашу официальную, красивую, настоящую историю — уже как муж и жена. А потом — семья, дом, дети, праздники, старость рука в руке. Вся жизнь. С тобой.</p>
+
+      <div class="divider">💖 💖 💖</div>
+
+      <p>Малышечка, спасибо тебе за каждый день с 31 августа. Спасибо за твоё «да», за твой смех на этих фотографиях, за твои ладошки, за твою нежность и за то, что ты — это ты. Ты — мой дом, моё новогоднее чудо и лучшее, что со мной случалось в жизни.</p>
+      <p><span class="accent">С Новым годом, любовь моя.</span> Этот год будет нашим. Последний год на расстоянии — и начало всего остального. Обещаю.</p>
+      <p class="sign">Твой. Навсегда твой.<br>Тот, кто любит тебя сильнее, чем вчера,<br>и слабее, чем завтра.</p>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="reveal">
+    <h2>Наша история — и наше будущее ✨</h2>
+    <p class="h2sub">От одного вечера — до всей жизни</p>
+    <div class="tl">
+      <div class="tl-item">
+        <div class="when">31 августа 2026 · 21:32</div>
+        <h3>Точка отсчёта</h3>
+        <p>Ты сказала «да». Обычный вечер стал началом самой красивой истории в моей жизни.</p>
+      </div>
+      <div class="tl-item">
+        <div class="when">Эти месяцы</div>
+        <h3>Мы прошли через многое</h3>
+        <p>Расстояние, разлуку, тоску и разговоры до ночи — всё это сделало нас только крепче.</p>
+      </div>
+      <div class="tl-item">
+        <div class="when">Этот Новый год</div>
+        <h3>Последний год на расстоянии</h3>
+        <p>В этом году мы будем рядом по-настоящему. Больше никаких «между нами километры».</p>
+      </div>
+      <div class="tl-item">
+        <div class="when">Конец этого года</div>
+        <h3>Наша семья начнётся</h3>
+        <p>Мы сделаем самый важный шаг и заведём детей. Наш дом наполнится счастьем.</p>
+      </div>
+      <div class="tl-item">
+        <div class="when">Следующий год</div>
+        <h3>Свадьба 💍</h3>
+        <p>Ты в белом платье, кольца, самые главные слова — и мы муж и жена. Навсегда.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEARTS GAME -->
+  <section class="reveal">
+    <h2>Нажимай на сердечко 💗</h2>
+    <p class="h2sub">У меня для тебя есть слова. Много слов.</p>
+    <div class="glass heart-stage" id="heartStage">
+      <div id="compliment">Нажми на большое сердечко, малышечка…</div>
+      <button id="bigHeart" type="button" aria-label="Сердечко с комплиментом">💖</button>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="reveal">
+    <h2>Наши фотографии 📸</h2>
+    <p class="h2sub">Нажми на фото, чтобы открыть побольше</p>
+    <div class="gallery" id="gallery">
+      <figure data-cap="Даже спрятавшись за ладошками — ты самое красивое, что есть в моей жизни"><img src="" data-photo="1" alt="Мы вместе" loading="lazy"><figcaption>Твои ладошки 💕</figcaption></figure>
+      <figure data-cap="С тобой любое небо — голубое, а любой день — праздник"><img src="" data-photo="2" alt="Мы вместе" loading="lazy"><figcaption>Солнце и мы ☀️</figcaption></figure>
+      <figure data-cap="Сердечки из снега и твоих волос — ты оставляешь любовь везде, где прикасаешься"><img src="" data-photo="3" alt="Малышечка в снегу" loading="lazy"><figcaption>Сердечки в снегу ❄️</figcaption></figure>
+      <figure data-cap="Вот так бы — всю жизнь: ты у меня на груди, а я держу тебя и никуда не отпускаю"><img src="" data-photo="4" alt="Объятия" loading="lazy"><figcaption>Так тепло 🤗</figcaption></figure>
+      <figure data-cap="Ночь, огни — и мы. Больше ничего и не нужно"><img src="" data-photo="5" alt="Мы ночью" loading="lazy"><figcaption>Ночь и мы 🌙</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- FINALE -->
+  <section class="reveal finale">
+    <h2>С Новым годом,<br>любовь моя! 🎆</h2>
+    <p class="h2sub" style="margin-top:8px">Пусть этот год принесёт нам всё, о чём мы мечтаем</p>
+    <button class="btn" id="surpriseBtn" type="button">🎆 Нажми на сюрприз</button>
+    <p id="finaleMsg">Обещаю: это последний Новый год, когда мы встречаем его на расстоянии. В конце этого года мы начнём создавать нашу семью, а в следующем — свадьба. Ты, я и вся наша будущая жизнь. С Новым годом, моя малышечка! 💖</p>
+  </section>
+
+  <footer>
+    Сделано с любовью, только для тебя <span class="f-heart">💖</span><br>
+    31.08.2026 · 21:32 · навсегда в моём сердце
+  </footer>
+</div>
+
+<div id="lightbox">
+  <button id="lbClose" type="button" aria-label="Закрыть">✕</button>
+  <img id="lbImg" src="" alt="Наше фото">
+  <p id="lbCap"></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- Telegram Web App ---------- */
+  var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  function hapticImpact(style){
+    try{ if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style||"medium"); }catch(e){}
+  }
+  function hapticNotify(type){
+    try{ if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type||"success"); }catch(e){}
+  }
+  if(tg){
+    try{ tg.ready(); tg.expand();
+      if(tg.setHeaderColor) tg.setHeaderColor("#070b24");
+      if(tg.setBackgroundColor) tg.setBackgroundColor("#070b24");
+    }catch(e){}
+  }
+
+  /* ---------- Stars ---------- */
+  var starsBox = document.getElementById("stars");
+  for(var i=0;i<70;i++){
+    var s=document.createElement("span"); s.className="star";
+    var sz=(Math.random()*2+1).toFixed(1);
+    s.style.width=sz+"px"; s.style.height=sz+"px";
+    s.style.left=(Math.random()*100)+"%"; s.style.top=(Math.random()*55)+"%";
+    s.style.animationDelay=(Math.random()*2.6)+"s";
+    starsBox.appendChild(s);
+  }
+
+  /* ---------- Floating hearts background ---------- */
+  var heartsBg=document.getElementById("heartsBg");
+  var heartIcons=["💖","💕","💗","💓","✨"];
+  for(var h=0;h<14;h++){
+    var hs=document.createElement("span"); hs.className="float-heart";
+    hs.textContent=heartIcons[h%heartIcons.length];
+    hs.style.left=(Math.random()*96)+"%";
+    hs.style.fontSize=(14+Math.random()*16)+"px";
+    hs.style.animationDuration=(9+Math.random()*10)+"s";
+    hs.style.animationDelay=(-Math.random()*14)+"s";
+    heartsBg.appendChild(hs);
+  }
+
+  /* ---------- Snow ---------- */
+  var snowCanvas=document.getElementById("snow"), sctx=snowCanvas.getContext("2d");
+  var flakes=[], W=0, H=0;
+  function resizeSnow(){
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    W=window.innerWidth; H=window.innerHeight;
+    snowCanvas.width=W*dpr; snowCanvas.height=H*dpr;
+    sctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resizeSnow(); window.addEventListener("resize",resizeSnow);
+  var FLAKES=130;
+  for(i=0;i<FLAKES;i++){
+    flakes.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,
+      r:Math.random()*2.6+0.8,sp:Math.random()*1.1+0.45,sw:Math.random()*1.4+0.3,ph:Math.random()*6.28});
+  }
+  function drawSnow(t){
+    sctx.clearRect(0,0,W,H);
+    sctx.fillStyle="rgba(255,255,255,.9)";
+    for(var j=0;j<flakes.length;j++){
+      var f=flakes[j];
+      f.y+=f.sp; f.x+=Math.sin(t/1600+f.ph)*f.sw*0.35;
+      if(f.y>H+6){f.y=-6;f.x=Math.random()*W;}
+      if(f.x>W+6)f.x=-6; if(f.x<-6)f.x=W+6;
+      sctx.beginPath(); sctx.arc(f.x,f.y,f.r,0,6.2832); sctx.fill();
+    }
+    requestAnimationFrame(drawSnow);
+  }
+  requestAnimationFrame(drawSnow);
+
+  /* ---------- Days together + countdown ---------- */
+  var startDate=new Date(2026,7,31,21,32,0); /* 31 Aug 2026 21:32 */
+  var daysEl=document.getElementById("daysTogether");
+  var totalDays=Math.max(0,Math.floor((Date.now()-startDate.getTime())/86400000));
+  function animateDays(){
+    var from=0, dur=1400, t0=performance.now();
+    function step(now){
+      var p=Math.min(1,(now-t0)/dur), eased=1-Math.pow(1-p,3);
+      daysEl.textContent=Math.round(from+(totalDays-from)*eased);
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  animateDays();
+
+  var cdEl=document.getElementById("countdown");
+  function pad(n){return (n<10?"0":"")+n;}
+  function tickCountdown(){
+    var now=new Date();
+    if(now.getMonth()===0 && now.getDate()===1){
+      cdEl.textContent="Сегодня! 🎉";
+      var lbl=cdEl.parentElement.querySelector(".lbl");
+      if(lbl) lbl.innerHTML="уже наступил<br>Новый год!";
+      return;
+    }
+    var target=new Date(now.getFullYear()+1,0,1,0,0,0);
+    if(new Date(now.getFullYear(),0,1)>now) target=new Date(now.getFullYear(),0,1,0,0,0);
+    var diff=target-now;
+    if(diff<0) diff=0;
+    var d=Math.floor(diff/86400000),
+        hh=Math.floor(diff%86400000/3600000),
+        mm=Math.floor(diff%3600000/60000),
+        ss=Math.floor(diff%60000/1000);
+    cdEl.textContent=d+"д "+pad(hh)+":"+pad(mm)+":"+pad(ss);
+  }
+  tickCountdown(); setInterval(tickCountdown,1000);
+
+  /* ---------- Slider ---------- */
+  var slides=document.querySelectorAll(".slide");
+  var dotsBox=document.getElementById("dots"), dots=[], cur=0, timer=null;
+  slides.forEach(function(_,idx){
+    var d=document.createElement("button"); d.type="button"; d.className="dot"+(idx===0?" active":"");
+    d.setAttribute("aria-label","Фото "+(idx+1));
+    d.addEventListener("click",function(){goTo(idx);restartAuto();hapticImpact("light");});
+    dotsBox.appendChild(d); dots.push(d);
+  });
+  function goTo(idx){
+    cur=(idx+slides.length)%slides.length;
+    slides.forEach(function(sl,k){sl.classList.toggle("active",k===cur);});
+    dots.forEach(function(dt,k){dt.classList.toggle("active",k===cur);});
+  }
+  function restartAuto(){ clearInterval(timer); timer=setInterval(function(){goTo(cur+1);},4500); }
+  document.getElementById("prevBtn").addEventListener("click",function(){goTo(cur-1);restartAuto();hapticImpact("light");});
+  document.getElementById("nextBtn").addEventListener("click",function(){goTo(cur+1);restartAuto();hapticImpact("light");});
+  var touchX=null;
+  var sliderEl=document.getElementById("slider");
+  sliderEl.addEventListener("touchstart",function(e){touchX=e.changedTouches[0].clientX;clearInterval(timer);},{passive:true});
+  sliderEl.addEventListener("touchend",function(e){
+    if(touchX===null)return;
+    var dx=e.changedTouches[0].clientX-touchX;
+    if(Math.abs(dx)>42) goTo(cur+(dx<0?1:-1));
+    touchX=null; restartAuto();
+  },{passive:true});
+  restartAuto();
+
+  /* ---------- Reveal on scroll ---------- */
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){en.target.classList.add("visible"); io.unobserve(en.target);} });
+    },{threshold:0.12});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("visible");});
+  }
+
+  /* ---------- Heart compliments ---------- */
+  var compliments=[
+    "Ты — моё самое любимое «доброе утро» и самое нежное «спокойной ночи».",
+    "С тобой даже обычная фотография становится произведением искусства.",
+    "Твоя улыбка способна починить любой мой плохой день.",
+    "31 августа 2026 · 21:32 — лучшая минута во всей моей истории.",
+    "Ты не просто моя девушка. Ты — мой дом.",
+    "Я люблю тебя вчера, сегодня и во всех Новы годах впереди.",
+    "Даже снег рядом с тобой выглядит романтичнее.",
+    "Ты — чудо, которое не нужно загадывать под ёлку. Ты уже со мной.",
+    "Твои объятия — моё самое безопасное место на планете.",
+    "Я снова и снова выбираю тебя. Каждый день. Без вариантов.",
+    "С тобой расстояние — это просто цифры на карте. Сердце всё равно рядом.",
+    "Малышечка, ты прекрасна — и это даже не обсуждается. 💖"
+  ];
+  var compEl=document.getElementById("compliment");
+  var bigHeart=document.getElementById("bigHeart");
+  var heartStage=document.getElementById("heartStage");
+  var lastComp=-1, compCount=0;
+  bigHeart.addEventListener("click",function(){
+    hapticImpact("medium");
+    var idx; do{ idx=Math.floor(Math.random()*compliments.length); }while(idx===lastComp);
+    lastComp=idx; compCount++;
+    compEl.style.opacity=0;
+    setTimeout(function(){
+      compEl.textContent=compliments[idx];
+      compEl.style.transition="opacity .35s"; compEl.style.opacity=1;
+    },160);
+    /* burst of mini hearts */
+    var rect=heartStage.getBoundingClientRect();
+    for(var k=0;k<9;k++){
+      var mh=document.createElement("span"); mh.className="mini-heart"; mh.textContent="💖";
+      mh.style.left="50%"; mh.style.top="52%";
+      heartStage.appendChild(mh);
+      var ang=(Math.PI*2/k)*9+Math.random()*0.5, dist=70+Math.random()*90;
+      mh.animate([
+        {transform:"translate(-50%,-50%) scale(.6)",opacity:1},
+        {transform:"translate(calc(-50% + "+(Math.cos(ang)*dist)+"px), calc(-50% + "+(Math.sin(ang)*dist-50)+"px)) scale(1.25) rotate("+(Math.random()*70-35)+"deg)",opacity:0}
+      ],{duration:850+Math.random()*350,easing:"cubic-bezier(.17,.67,.35,1)"}).onfinish=(function(el){return function(){el.remove();};})(mh);
+    }
+    if(compCount===5) compEl.textContent+="\n";
+  });
+  document.getElementById("readLetterBtn").addEventListener("click",function(){hapticImpact("light");});
+
+  /* gallery reuses slider images, so the page stays light */
+  document.querySelectorAll("#gallery img[data-photo]").forEach(function(gimg){
+    var idx=parseInt(gimg.getAttribute("data-photo"),10)-1;
+    var srcImg=slides[idx] && slides[idx].querySelector("img");
+    if(srcImg) gimg.src=srcImg.src;
+  });
+
+  /* ---------- Gallery lightbox ---------- */
+  var lb=document.getElementById("lightbox"), lbImg=document.getElementById("lbImg"), lbCap=document.getElementById("lbCap");
+  document.querySelectorAll("#gallery figure").forEach(function(fig){
+    fig.addEventListener("click",function(){
+      var img=fig.querySelector("img");
+      lbImg.src=img.src; lbCap.textContent=fig.getAttribute("data-cap")||"";
+      lb.classList.add("open"); hapticImpact("light");
+      try{ if(tg) tg.MainButton && tg.MainButton.hide(); }catch(e){}
+    });
+  });
+  function closeLb(){ lb.classList.remove("open"); }
+  document.getElementById("lbClose").addEventListener("click",closeLb);
+  lb.addEventListener("click",function(e){ if(e.target===lb) closeLb(); });
+
+  /* ---------- Confetti ---------- */
+  var cCanvas=document.getElementById("confetti"), cctx=cCanvas.getContext("2d");
+  var particles=[], confettiRunning=false;
+  function resizeConfetti(){
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    cCanvas.width=window.innerWidth*dpr; cCanvas.height=window.innerHeight*dpr;
+    cctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resizeConfetti(); window.addEventListener("resize",resizeConfetti);
+  var COLORS=["#ff6b9d","#ffd76e","#ffffff","#c084fc","#ff8fb2","#7dd3fc"];
+  function burst(x,y,n){
+    for(var p=0;p<n;p++){
+      var a=Math.random()*Math.PI*2, v=Math.random()*9+3;
+      particles.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,g:0.22+Math.random()*0.12,
+        s:Math.random()*8+4,c:COLORS[Math.floor(Math.random()*COLORS.length)],
+        r:Math.random()*Math.PI,vr:(Math.random()-.5)*0.3,life:1,decay:0.006+Math.random()*0.008,
+        heart:Math.random()<0.22});
+    }
+    if(!confettiRunning){confettiRunning=true;requestAnimationFrame(drawConfetti);}
+  }
+  function drawConfetti(){
+    cctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+    particles=particles.filter(function(p){return p.life>0;});
+    for(var q=0;q<particles.length;q++){
+      var p=particles[q];
+      p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.vx*=0.99; p.r+=p.vr; p.life-=p.decay;
+      cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.r); cctx.globalAlpha=Math.max(0,p.life);
+      cctx.fillStyle=p.c;
+      if(p.heart){ cctx.font=p.s*2+"px serif"; cctx.textAlign="center"; cctx.textBaseline="middle"; cctx.fillText("💖",0,0); }
+      else cctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.62);
+      cctx.restore();
+    }
+    if(particles.length>0) requestAnimationFrame(drawConfetti);
+    else{confettiRunning=false;cctx.clearRect(0,0,window.innerWidth,window.innerHeight);}
+  }
+  function grandSurprise(){
+    hapticNotify("success");
+    var w=window.innerWidth;
+    burst(w/2,window.innerHeight*0.75,130);
+    setTimeout(function(){burst(w*0.2,window.innerHeight*0.55,90);},220);
+    setTimeout(function(){burst(w*0.8,window.innerHeight*0.55,90);},420);
+    setTimeout(function(){burst(w/2,window.innerHeight*0.4,110);},650);
+    var msg=document.getElementById("finaleMsg");
+    msg.classList.add("show");
+  }
+  document.getElementById("surpriseBtn").addEventListener("click",grandSurprise);
+
+  /* Telegram MainButton mirrors the surprise */
+  if(tg && tg.MainButton){
+    try{
+      tg.MainButton.setText("🎆 С Новым годом, малышечка!");
+      tg.MainButton.show();
+      tg.MainButton.onClick(grandSurprise);
+    }catch(e){}
+  }
+
+  /* ---------- Gentle music box (WebAudio, no files) ---------- */
+  var musicBtn=document.getElementById("musicBtn");
+  var audioCtx=null, musicOn=false, musicTimer=null, noteIdx=0;
+  var MELODY=[523.25,659.25,783.99,1046.5,783.99,659.25,587.33,659.25,783.99,880,783.99,659.25,523.25,587.33,659.25,523.25];
+  function playBell(freq,time){
+    var o=audioCtx.createOscillator(), o2=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type="sine"; o.frequency.value=freq;
+    o2.type="sine"; o2.frequency.value=freq*2.76;
+    var g2=audioCtx.createGain(); g2.gain.value=0.25;
+    g.gain.setValueAtTime(0.0001,time);
+    g.gain.exponentialRampToValueAtTime(0.16,time+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,time+1.1);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(audioCtx.destination);
+    o.start(time); o2.start(time); o.stop(time+1.2); o2.stop(time+1.2);
+  }
+  function scheduleLoop(){
+    if(!musicOn||!audioCtx) return;
+    var step=460, ahead=audioCtx.currentTime+0.08;
+    for(var s=0;s<4;s++){
+      playBell(MELODY[noteIdx%MELODY.length],ahead+s*step/1000);
+      noteIdx++;
+    }
+    musicTimer=setTimeout(scheduleLoop,step*4-40);
+  }
+  musicBtn.addEventListener("click",function(){
+    if(!audioCtx){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC){musicBtn.textContent="♪ Музыка недоступна";return;}
+      audioCtx=new AC();
+    }
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    musicOn=!musicOn;
+    if(musicOn){
+      musicBtn.textContent="♪ Выключить музыку"; hapticImpact("medium"); scheduleLoop();
+    }else{
+      musicBtn.textContent="♪ Включить музыку"; clearTimeout(musicTimer); hapticImpact("light");
+    }
+  });
+})();
+</script>
+</body>
+</html>
