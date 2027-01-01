@@ -1,0 +1,47 @@
+name: Watchdog auto-recovery
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check site
+        id: check
+        run: |
+          url="https://emavlutov251-web.github.io/malyshechka-newyear/"
+          code=$(curl -s -o /tmp/page.html -w "%{http_code}" --max-time 25 "$url" || echo "000")
+          echo "HTTP $code"
+          if [ "$code" = "200" ] && grep -q "малышечка" /tmp/page.html; then
+            echo "down=false" >> "$GITHUB_OUTPUT"
+            echo "Site is up"
+          else
+            echo "down=true" >> "$GITHUB_OUTPUT"
+            echo "Site is down (HTTP $code), recovering"
+          fi
+      - name: Request Pages rebuild
+        if: steps.check.outputs.down == "true"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/pages/builds" || true
+          sleep 45
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 25 "https://emavlutov251-web.github.io/malyshechka-newyear/" || echo "000")
+          echo "After rebuild request: HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "Still down, forcing deploy with a fresh commit"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            rm -rf site
+            git clone --depth 1 "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" site
+            cd site
+            date -u +"%Y-%m-%dT%H:%M:%SZ" > watchdog-last-recovery.txt
+            git add watchdog-last-recovery.txt
+            git commit -m "watchdog: force redeploy"
+            git push origin HEAD:main
+          fi
