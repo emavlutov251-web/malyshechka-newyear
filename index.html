@@ -158,6 +158,14 @@
   #lightbox img{max-width:100%;max-height:78vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
   #lightbox p{margin-top:16px;text-align:center;font-size:16px;font-weight:600;max-width:520px}
   #lbClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:20px;border:1px solid rgba(255,255,255,.3)}
+  /* volume control */
+  .volume-control{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px)}
+  .vol-icon{font-size:17px;line-height:1}
+  .vol-label{font-size:13px;font-weight:800;color:#ffd76e;min-width:38px}
+  #volSlider{-webkit-appearance:none;appearance:none;width:118px;height:6px;border-radius:99px;background:linear-gradient(90deg,#ffd76e,#ff6b9d);outline:none;cursor:pointer}
+  #volSlider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #ff6b9d;box-shadow:0 2px 10px rgba(255,107,157,.6);cursor:pointer}
+  #volSlider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #ff6b9d;cursor:pointer}
+  #volSlider::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#ffd76e,#ff6b9d)}
   /* ----- extra animations ----- */
   #progressBar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,#ffd76e,#ff6b9d,#c084fc);z-index:70;box-shadow:0 0 12px rgba(255,107,157,.7);border-radius:0 4px 4px 0}
   .aurora{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;opacity:.55}
@@ -265,6 +273,11 @@
     <div class="btns">
       <a class="btn" href="#letter" id="readLetterBtn">💌 Читать письмо</a>
       <button class="btn ghost" id="musicBtn" type="button">♪ Егор Крид — «Невеста»</button>
+      <div class="volume-control">
+        <span class="vol-icon">🔊</span>
+        <input type="range" id="volSlider" min="0" max="100" value="15" aria-label="Громкость музыки">
+        <span class="vol-label" id="volLabel">15%</span>
+      </div>
     </div>
     <div class="scroll-hint">⌄</div>
   </header>
@@ -962,20 +975,38 @@
     if(startMelody()){ musicBtn.textContent="♪ Выключить музыку"; return true; }
     musicOn=false; musicBtn.textContent="♪ Егор Крид — «Невеста»"; return false;
   }
-  if(bgAudio){ try{ bgAudio.volume=0.35; }catch(e){} }
+  var volSlider=document.getElementById("volSlider");
+  var volLabel=document.getElementById("volLabel");
+  var curVol=0.15;
+  function applyVol(){
+    if(bgAudio){ try{ bgAudio.volume=curVol; }catch(e){} }
+    if(volSlider) volSlider.value=Math.round(curVol*100);
+    if(volLabel) volLabel.textContent=Math.round(curVol*100)+"%";
+  }
+  applyVol();
+  if(volSlider){
+    volSlider.addEventListener("input",function(){
+      curVol=parseInt(volSlider.value,10)/100;
+      if(isNaN(curVol)) curVol=0.15;
+      applyVol();
+      if(!musicOn && curVol>0){ userMuted=false; tryStartMusic(); }
+    });
+  }
   function tryStartMusic(){
     if(!bgAudio||musicOn||userMuted) return;
     musicOn=true;
     var p=null;
-    try{ bgAudio.volume=0.35; p=bgAudio.play(); }catch(e){ p=null; }
+    try{ bgAudio.volume=curVol; p=bgAudio.play(); }catch(e){ p=null; }
     if(p && typeof p.then==="function"){
+      musicBtn.textContent="⏸ Выключить музыку";
       p.then(function(){
         if(musicOn) musicBtn.textContent="⏸ Выключить музыку";
-      }).catch(function(){ musicOn=false; });
+      }).catch(function(){ musicOn=false; musicBtn.textContent="♪ Егор Крид — «Невеста»"; });
       return;
     }
     if(bgAudio.paused) musicOn=false;
   }
+  tryStartMusic();
   setTimeout(function(){ tryStartMusic(); },6200);
   document.addEventListener("pointerdown",function(e){
     if(userMuted||musicOn) return;
@@ -992,7 +1023,7 @@
     musicOn=true; userMuted=false; hapticImpact("medium");
     if(bgAudio){
       var p=null;
-      try{ bgAudio.volume=0.35; p=bgAudio.play(); }catch(e){ p=null; }
+      try{ bgAudio.volume=curVol; p=bgAudio.play(); }catch(e){ p=null; }
       if(p && typeof p.then==="function"){
         p.then(function(){
           if(musicOn) musicBtn.textContent="⏸ Выключить музыку";
