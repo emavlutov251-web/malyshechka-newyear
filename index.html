@@ -7,6 +7,7 @@
 <title>С Новым годом, малышечка! 💖</title>
 <meta name="description" content="Новогоднее поздравление для самой любимой. 31.08.2026 · 21:32 — начало нашей истории.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}#intro{display:none!important}.love-card,.tl-item,.gallery figure{opacity:1!important}</style></noscript>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{scroll-behavior:smooth}
@@ -992,6 +993,22 @@
       if(!musicOn && curVol>0){ userMuted=false; tryStartMusic(); }
     });
   }
+  var streamRetries=0;
+  if(bgAudio){
+    bgAudio.addEventListener("playing",function(){ streamRetries=0; });
+    bgAudio.addEventListener("error",function(){
+      if(!musicOn||melodyOn) return;
+      if(streamRetries<2){
+        streamRetries++;
+        setTimeout(function(){
+          if(!musicOn||melodyOn) return;
+          try{ bgAudio.load(); var rp=bgAudio.play(); if(rp&&rp.catch) rp.catch(function(){}); }catch(e){}
+        },1500*streamRetries);
+      }else{
+        startFallbackMelody();
+      }
+    });
+  }
   function tryStartMusic(){
     if(!bgAudio||musicOn||userMuted) return;
     musicOn=true;
@@ -1001,7 +1018,12 @@
       musicBtn.textContent="⏸ Выключить музыку";
       p.then(function(){
         if(musicOn) musicBtn.textContent="⏸ Выключить музыку";
-      }).catch(function(){ musicOn=false; musicBtn.textContent="♪ Егор Крид — «Невеста»"; });
+      }).catch(function(err){
+        musicBtn.textContent="♪ Егор Крид — «Невеста»";
+        if(err && err.name==="NotAllowedError"){ musicOn=false; }
+        else if(musicOn){ startFallbackMelody(); }
+        else { musicOn=false; }
+      });
       return;
     }
     if(bgAudio.paused) musicOn=false;
