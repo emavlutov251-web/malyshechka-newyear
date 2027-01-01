@@ -166,12 +166,17 @@
   @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(9vmax,6vmax) scale(1.15)}}
   @keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-8vmax,-7vmax) scale(.95)}}
   @keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-  .badge{animation:riseIn .8s .15s both,badgeShine 3.8s ease-in-out 1.4s infinite}
+  .badge{animation:riseIn .8s 5.75s both,badgeShine 3.8s ease-in-out 7.2s infinite}
   @keyframes badgeShine{0%,100%{box-shadow:0 0 0 rgba(255,215,110,0)}50%{box-shadow:0 0 18px rgba(255,215,110,.55)}}
-  h1{animation:riseIn .9s .3s both}
-  .sub{animation:riseIn .9s .45s both}
-  .stats{animation:riseIn .9s .6s both}
-  .btns{animation:riseIn .9s .75s both}
+  h1{animation:riseIn .9s 5.95s both}
+  .sub{animation:riseIn .9s 6.1s both}
+  .stats{animation:riseIn .9s 6.25s both}
+  .btns{animation:riseIn .9s 6.4s both}
+  html.skip-intro .badge{animation-delay:.05s,.5s}
+  html.skip-intro h1{animation-delay:.12s}
+  html.skip-intro .sub{animation-delay:.22s}
+  html.skip-intro .stats{animation-delay:.32s}
+  html.skip-intro .btns{animation-delay:.42s}
   .stat{animation:floaty 4.5s ease-in-out infinite}
   .stat:nth-child(2){animation-delay:1.4s}
   .stat:nth-child(3){animation-delay:2.6s}
@@ -194,13 +199,37 @@
   .sparkle-pop{position:fixed;z-index:65;pointer-events:none;line-height:1}
   .balloon{position:fixed;bottom:-70px;z-index:65;pointer-events:none;opacity:0;animation:balloonRise linear forwards}
   @keyframes balloonRise{0%{transform:translateY(0) rotate(-5deg);opacity:0}8%{opacity:1}25%{transform:translateY(-30vh) translateX(14px) rotate(5deg)}55%{transform:translateY(-65vh) translateX(-12px) rotate(-4deg)}85%{opacity:1}100%{transform:translateY(-118vh) translateX(10px) rotate(6deg);opacity:0}}
+  /* ----- entrance intro (particle heart -> fir -> garland, like the reference video) ----- */
+  #intro{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 34%,#1d0b33 0%,#07051a 58%,#000 100%);display:flex;align-items:center;justify-content:center;transition:opacity .8s ease,transform .8s ease,visibility .8s}
+  #intro.done{opacity:0;visibility:hidden;transform:scale(1.06);pointer-events:none}
+  .intro-inner{display:flex;flex-direction:column;align-items:center;width:min(94vw,440px);padding:16px 12px}
+  .intro-toptext{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:rgba(255,255,255,.85);letter-spacing:2px}
+  .cursor{animation:blinkCaret 1s steps(1) infinite}
+  @keyframes blinkCaret{50%{opacity:0}}
+  #introCanvas{width:100%;height:min(54vh,500px);display:block}
+  .intro-caption{text-align:center;margin-top:2px;min-height:64px}
+  .intro-line1{font-size:clamp(20px,6vw,27px);font-weight:900;opacity:0;animation:riseIn .8s ease 4.3s both}
+  .intro-line2{font-size:14.5px;color:#ffb9d2;margin-top:6px;opacity:0;animation:riseIn .8s ease 5.0s both}
+  .intro-hint{margin-top:14px;font-size:12px;color:rgba(255,255,255,.45);animation:softPulse 2s ease-in-out infinite}
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
     html{scroll-behavior:auto}
+    #intro{display:none}
   }
 </style>
 </head>
 <body>
+<div id="intro">
+  <div class="intro-inner">
+    <div class="intro-toptext">для тебя<span class="cursor">|</span></div>
+    <canvas id="introCanvas"></canvas>
+    <div class="intro-caption">
+      <div class="intro-line1">С Новым годом, малышечка ❤️</div>
+      <div class="intro-line2">обещаю, это последний год на расстоянии — всего 600 метров 💖</div>
+    </div>
+    <div class="intro-hint">нажми, чтобы пропустить</div>
+  </div>
+</div>
 <canvas id="snow"></canvas>
 <canvas id="confetti"></canvas>
 <audio id="bgMusic" loop preload="none" src="https://telepack.cloud/api/v1/file-shares/download/f6391b83f7c0923b/2b18eb80-5afe-4c18-aed3-4020b003dc66?inline=true"></audio>
@@ -731,10 +760,173 @@
     }
   });
 
+  /* ---------- Entrance animation: particle heart -> fir tree -> golden garland & star (like the reference video) ---------- */
+  var introEl=document.getElementById("intro");
+  var introCanvas=document.getElementById("introCanvas");
+  var introDone=false, introStop=false;
+  function finishIntro(skipped){
+    if(introDone||!introEl) return;
+    introDone=true; introStop=true;
+    introEl.classList.add("done");
+    if(skipped) document.documentElement.classList.add("skip-intro");
+    document.body.style.overflow="";
+    setTimeout(function(){ if(introEl&&introEl.parentNode) introEl.parentNode.removeChild(introEl); },950);
+    try{ tryStartMusic(); }catch(e){}
+  }
+  if(introEl){
+    introEl.addEventListener("pointerdown",function(){ finishIntro(true); });
+  }
+  (function initIntro(){
+    if(!introEl||!introCanvas) return;
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ finishIntro(true); return; }
+    try{
+      document.body.style.overflow="hidden";
+      var ictx=introCanvas.getContext("2d");
+      if(!ictx){ finishIntro(true); return; }
+      var IW=300, IH=420, dpr=Math.min(window.devicePixelRatio||1,2);
+      var treeTop=0, treeBottom=0, centerX=0, maxHalf=100;
+      function layout(){
+        IW=introCanvas.clientWidth||300; IH=introCanvas.clientHeight||420;
+        introCanvas.width=IW*dpr; introCanvas.height=IH*dpr;
+        ictx.setTransform(dpr,0,0,dpr,0,0);
+        centerX=IW/2; treeTop=IH*0.20; treeBottom=IH*0.92; maxHalf=Math.min(IW*0.40,195);
+      }
+      function halfAt(y){
+        var norm=(y-treeTop)/Math.max(1,(treeBottom-treeTop));
+        norm=Math.max(0,Math.min(1,norm));
+        var tier=Math.min(3,Math.floor(norm*4)), local=norm*4-tier;
+        return maxHalf*(0.20+0.19*tier+0.09*local);
+      }
+      function heartPoint(){
+        var tt=Math.random()*Math.PI*2;
+        var x=16*Math.pow(Math.sin(tt),3);
+        var y=13*Math.cos(tt)-5*Math.cos(2*tt)-2*Math.cos(3*tt)-Math.cos(4*tt);
+        var sc=Math.min(IW*0.60,300)/32;
+        return {x:centerX+x*sc, y:IH*0.44-y*sc};
+      }
+      function treePoint(){
+        var yn=Math.pow(Math.random(),0.85);
+        var y=treeTop+yn*(treeBottom-treeTop);
+        var half=halfAt(y);
+        var x=centerX+(Math.random()*2-1)*half*0.94;
+        y+=Math.abs(x-centerX)*0.06;
+        return {x:x,y:Math.min(y,treeBottom)};
+      }
+      var N=420, parts=[];
+      var heartColors=["#ff5c8a","#ff2e63","#ff8fb2","#ff7aa8","#ffd76e"];
+      var treeColors=["#2fbf71","#1e9e57","#7be3a8","#4ade80","#ffffff"];
+      layout();
+      for(var i=0;i<N;i++){
+        var hp=heartPoint(), tp=treePoint();
+        if(Math.random()<0.55){
+          var fillK=0.15+Math.random()*0.75;
+          hp.x=centerX+(hp.x-centerX)*fillK;
+          hp.y=IH*0.44+(hp.y-IH*0.44)*fillK;
+        }
+        var tcIdx=Math.floor(Math.random()*treeColors.length);
+        if(Math.random()<0.88 && tcIdx===4) tcIdx=0;
+        parts.push({
+          x:Math.random()*IW, y:Math.random()*IH,
+          hx:hp.x+(Math.random()-0.5)*3, hy:hp.y+(Math.random()-0.5)*3,
+          tx:tp.x, ty:tp.y,
+          morphAt:1500+Math.random()*1100,
+          size:1.3+Math.random()*1.9,
+          hc:heartColors[Math.floor(Math.random()*heartColors.length)],
+          tc:treeColors[tcIdx],
+          light:Math.random()<0.12,
+          ph:Math.random()*6.28
+        });
+      }
+      function drawStar(x,y,r,alpha){
+        ictx.save();
+        ictx.globalAlpha=Math.max(0,Math.min(1,alpha));
+        ictx.fillStyle="#ffd76e";
+        ictx.shadowColor="rgba(255,200,60,.95)";
+        ictx.shadowBlur=22;
+        ictx.beginPath();
+        for(var k=0;k<8;k++){
+          var ang=-Math.PI/2+k*Math.PI/4;
+          var rad=(k%2===0)?r:r*0.22;
+          var px=x+Math.cos(ang)*rad, py=y+Math.sin(ang)*rad;
+          if(k===0) ictx.moveTo(px,py); else ictx.lineTo(px,py);
+        }
+        ictx.closePath(); ictx.fill();
+        ictx.restore();
+      }
+      var t0=performance.now();
+      function frame(now){
+        if(introStop||introDone) return;
+        var t=now-t0;
+        ictx.clearRect(0,0,IW,IH);
+        for(var i=0;i<parts.length;i++){
+          var pt=parts[i];
+          var toTree=t>=pt.morphAt;
+          var gx=toTree?pt.tx:pt.hx, gy=toTree?pt.ty:pt.hy;
+          var ease=toTree?0.05:0.06;
+          pt.x+=(gx-pt.x)*ease; pt.y+=(gy-pt.y)*ease;
+          var jx=Math.sin(now/280+pt.ph)*0.9, jy=Math.cos(now/340+pt.ph)*0.9;
+          var col=toTree?pt.tc:pt.hc;
+          var sz=pt.size;
+          if(toTree && pt.light && t>3000){
+            var tw=Math.sin(now/190+pt.ph*3);
+            if(tw>0.55){ col=(Math.sin(now/260+pt.ph)>0?"#ffd76e":"#ffffff"); sz=pt.size*1.7; }
+          }
+          ictx.globalAlpha=0.95;
+          ictx.fillStyle=col;
+          ictx.beginPath(); ictx.arc(pt.x+jx,pt.y+jy,sz,0,6.2832); ictx.fill();
+        }
+        ictx.globalAlpha=1;
+        if(t<2950){
+          var bob=Math.sin(now/420)*3;
+          ictx.save();
+          ictx.font="30px serif"; ictx.textAlign="center"; ictx.textBaseline="middle";
+          ictx.shadowColor="rgba(255,80,130,.8)"; ictx.shadowBlur=16;
+          ictx.fillText("💖",centerX,treeTop-16+bob);
+          ictx.restore();
+        }
+        if(t>=3000){
+          var p=Math.min(1,(t-3000)/1600);
+          var eased=p*p*(3-2*p);
+          var turns=3.1, steps=110;
+          var upto=steps*eased;
+          for(var k2=0;k2<=upto;k2++){
+            var s=k2/steps;
+            var ang=-Math.PI/2+s*turns*Math.PI*2;
+            var gy2=treeTop+14+s*(treeBottom-treeTop-30);
+            var half=halfAt(gy2)*1.14;
+            var gx2=centerX+Math.cos(ang)*half;
+            var depth=Math.sin(ang);
+            var isHead=(k2>=upto-1);
+            ictx.save();
+            ictx.globalAlpha=depth>0?0.95:0.32;
+            ictx.fillStyle=isHead?"#fff3c4":"#ffd76e";
+            ictx.shadowColor="rgba(255,200,60,.95)";
+            ictx.shadowBlur=isHead?20:11;
+            ictx.beginPath();
+            ictx.arc(gx2,gy2,isHead?3.4:(depth>0?2.3:1.6),0,6.2832);
+            ictx.fill();
+            ictx.restore();
+          }
+          var sr=Math.min(1,(t-2950)/350);
+          var back=1+2.2*Math.pow(sr-1,3)+1.2*Math.pow(sr-1,2);
+          if(back<0.2) back=0.2;
+          var starR=(15+3.5*Math.sin(now/300))*back;
+          drawStar(centerX,treeTop-16,starR,sr);
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      window.addEventListener("resize",function(){ layout(); });
+      setTimeout(function(){ finishIntro(false); },5800);
+    }catch(e){
+      finishIntro(true);
+    }
+  })();
+
   /* ---------- Background music: Егор Крид — «Невеста» (streamed from the shared link) + gentle melody fallback ---------- */
   var musicBtn=document.getElementById("musicBtn");
   var bgAudio=document.getElementById("bgMusic");
-  var audioCtx=null, musicOn=false, melodyOn=false, musicTimer=null, noteIdx=0;
+  var audioCtx=null, musicOn=false, melodyOn=false, userMuted=false, musicTimer=null, noteIdx=0;
   var MELODY=[523.25,659.25,783.99,1046.5,783.99,659.25,587.33,659.25,783.99,880,783.99,659.25,523.25,587.33,659.25,523.25];
   function playBell(freq,time){
     var o=audioCtx.createOscillator(), o2=audioCtx.createOscillator(), g=audioCtx.createGain();
@@ -770,17 +962,37 @@
     if(startMelody()){ musicBtn.textContent="♪ Выключить музыку"; return true; }
     musicOn=false; musicBtn.textContent="♪ Егор Крид — «Невеста»"; return false;
   }
+  if(bgAudio){ try{ bgAudio.volume=0.35; }catch(e){} }
+  function tryStartMusic(){
+    if(!bgAudio||musicOn||userMuted) return;
+    musicOn=true;
+    var p=null;
+    try{ bgAudio.volume=0.35; p=bgAudio.play(); }catch(e){ p=null; }
+    if(p && typeof p.then==="function"){
+      p.then(function(){
+        if(musicOn) musicBtn.textContent="⏸ Выключить музыку";
+      }).catch(function(){ musicOn=false; });
+      return;
+    }
+    if(bgAudio.paused) musicOn=false;
+  }
+  setTimeout(function(){ tryStartMusic(); },6200);
+  document.addEventListener("pointerdown",function(e){
+    if(userMuted||musicOn) return;
+    if(e.target.closest && e.target.closest("#musicBtn")) return;
+    tryStartMusic();
+  });
   musicBtn.addEventListener("click",function(){
     if(musicOn){
-      musicOn=false; stopMelody();
+      musicOn=false; userMuted=true; stopMelody();
       if(bgAudio){ try{ bgAudio.pause(); }catch(e){} }
       musicBtn.textContent="♪ Егор Крид — «Невеста»";
       hapticImpact("light"); return;
     }
-    musicOn=true; hapticImpact("medium");
+    musicOn=true; userMuted=false; hapticImpact("medium");
     if(bgAudio){
       var p=null;
-      try{ p=bgAudio.play(); }catch(e){ p=null; }
+      try{ bgAudio.volume=0.35; p=bgAudio.play(); }catch(e){ p=null; }
       if(p && typeof p.then==="function"){
         p.then(function(){
           if(musicOn) musicBtn.textContent="⏸ Выключить музыку";
